@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111C32"/><stop offset="1" stop-color="#050913"/></linearGradient>
+ <linearGradient id="pad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2895FF"/><stop offset=".53" stop-color="#1165E9"/><stop offset="1" stop-color="#0C3EAF"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E9F7FF"/><stop offset="1" stop-color="#7BC5FF"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="226" fill="url(#bg)"/>
+<circle cx="512" cy="510" r="339" fill="none" stroke="#2A80FC" stroke-opacity=".14" stroke-width="4"/>
+<circle cx="512" cy="510" r="275" fill="none" stroke="#8DD9FF" stroke-opacity=".08" stroke-width="3" stroke-dasharray="8 18"/>
+<ellipse cx="511" cy="733" rx="298" ry="54" fill="#0094FF" opacity=".25" filter="url(#glow)"/>
+<!-- Android antennas, stylized in the negative space above the controller -->
+<path d="M414 306L374 245 M610 306L650 245" fill="none" stroke="#8AD8FF" stroke-width="24" stroke-linecap="round"/>
+<path d="M405 319Q512 244 619 319" fill="none" stroke="#EAF7FF" stroke-width="25" stroke-linecap="round"/>
+<!-- Modern controller silhouette -->
+<path d="M284 373Q343 348 404 362L466 381H558L620 362Q681 348 740 373Q798 398 827 484L871 627Q887 682 854 713Q817 749 771 724L665 648H359L253 724Q207 749 170 713Q137 682 153 627L197 484Q226 398 284 373Z" fill="#0A1B39" stroke="#73C2FF" stroke-width="23" stroke-linejoin="round"/>
+<path d="M283 388Q344 365 403 381L462 400H562L621 381Q680 365 741 388Q779 407 805 492L846 633Q856 673 833 693Q810 716 779 699L671 624H353L245 699Q214 716 191 693Q168 673 178 633L219 492Q245 407 283 388Z" fill="url(#pad)"/>
+<path d="M281 415Q316 398 354 399" fill="none" stroke="#C3E6FF" stroke-opacity=".65" stroke-width="15" stroke-linecap="round"/>
+<!-- central android-inspired status symbol -->
+<rect x="448" y="432" width="128" height="105" rx="36" fill="#0C2F68" stroke="#86D4FF" stroke-width="8"/>
+<path d="M482 481a30 30 0 0 1 60 0v20h-60z" fill="url(#screen)"/>
+<circle cx="498" cy="480" r="5" fill="#0D4B93"/><circle cx="526" cy="480" r="5" fill="#0D4B93"/>
+<!-- left d-pad -->
+<path d="M284 470H336V510H377V559H336V600H284V559H242V510H284Z" fill="#071B3B" stroke="#E7F4FF" stroke-width="9" stroke-linejoin="round"/>
+<!-- right constellation -->
+<circle cx="733" cy="479" r="29" fill="#F4FAFF"/><circle cx="793" cy="534" r="29" fill="#071B3B" stroke="#91D7FF" stroke-width="9"/>
+<circle cx="674" cy="534" r="29" fill="#071B3B" stroke="#91D7FF" stroke-width="9"/><circle cx="733" cy="590" r="29" fill="#F4FAFF"/>
+<!-- sticks -->
+<circle cx="415" cy="591" r="47" fill="#061833" stroke="#A2DFFF" stroke-width="10"/><circle cx="415" cy="591" r="22" fill="#1A72D6"/>
+<circle cx="610" cy="591" r="47" fill="#061833" stroke="#A2DFFF" stroke-width="10"/><circle cx="610" cy="591" r="22" fill="#1A72D6"/>
+<!-- light halo -->
+<path d="M460 390H564" stroke="#E6FAFF" stroke-width="13" stroke-linecap="round"/>
+</svg>

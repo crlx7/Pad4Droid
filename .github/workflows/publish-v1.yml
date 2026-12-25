@@ -1,0 +1,32 @@
+name: Publish Pad4Droid v1.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pad4droid-v1-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'crlx7/Pad4Droid' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed download checksums
+        working-directory: downloads
+        run: sha256sum -c SHA256SUMS.txt
+      - name: Publish first release with both APK assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.0 already exists; preserving the existing release."
+            exit 0
+          fi
+          gh release create v1.0 \
+            downloads/Pad4Droid-1.0.apk downloads/Pad4Droid-1.0-essencial.apk downloads/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "Pad4Droid 1.0" --target "$GITHUB_SHA" \
+            --notes-file downloads/RELEASE-NOTES.md

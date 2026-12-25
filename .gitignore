@@ -1,0 +1,28 @@
+# Local Android environment / build outputs
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+# Private release signing material — NEVER COMMIT
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.asc
+keystore.properties
+signing.properties
+# Local caches and sensitive logs
+node_modules/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+*.swp
+# Android packages and binary outputs; only the curated public downloads may be tracked
+*.apk
+*.aab
+!downloads/*.apk

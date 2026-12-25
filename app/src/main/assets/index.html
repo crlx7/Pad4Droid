@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Pad4Droid</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top">
+ <div class="identity"><div class="brandmark logo-icon"><img alt="" src="pad4droid-logo.png"></div><div><b>Pad<span>4Droid</span></b><small>CONTROLLER LAB   /   1.0</small></div></div>
+ <button id="connectTop" class="topbtn" aria-label="Abrir Bluetooth"><span class="bluetooth">ᛒ</span> Bluetooth</button>
+</header>
+<main>
+ <section class="device-card">
+  <div class="device-top"><span id="statusLight" class="status off"><i></i> Desconectado</span><span class="devicebadge">GAMEPAD / HID</span></div>
+  <div id="deviceName" class="device-name">Conecte seu controle</div>
+  <div id="deviceMeta" class="muted">Controle original ou paralelo reconhecido pelo Android.</div>
+  <div class="device-actions"><select id="devices" aria-label="Selecionar controle" hidden></select><button id="connect" class="primary">Conectar controle <span aria-hidden="true">→</span></button><button id="refresh" class="secondary" aria-label="Atualizar lista de controles">↻</button></div>
+ </section>
+ <section class="screen active" id="panel">
+  <div class="section-head"><div><span class="eyebrow">MONITOR DE ENTRADA</span><h1>Visão geral</h1></div><span id="activityIndicator" class="tag">AGUARDANDO</span></div>
+  <div class="card padcard">
+   <div class="row"><b id="modelName">Gamepad</b><span class="tag" id="transport">—</span></div>
+   <div id="art"></div>
+   <div class="metrics"><div>Bateria<b id="battery">—</b></div><div>Evento Android<b id="delay">—</b></div><div>Bateria do celular<b id="heat">—</b></div></div>
+   <div class="battery-detail">
+    <div class="row"><b>Bateria do controle</b><span id="batteryStatus" class="hint">Sem leitura</span></div>
+    <div class="battery-track"><i id="batteryFill"></i></div>
+    <p id="batterySource" class="micro">Conecte o controle para consultar a bateria.</p>
+    <div class="battery-buttons"><button id="batteryRefresh" class="secondary">Atualizar bateria</button><button id="batteryBle" class="secondary" hidden>Consultar BLE</button><button id="batteryPermission" class="secondary" hidden>Permitir dispositivos próximos</button></div>
+    <p id="batteryQuery" class="micro" hidden></p>
+   </div>
+   <p id="stats" class="micro"></p>
+   <div class="pad-foot"><span>ENTRADA FÍSICA</span><span id="lastButton">Nenhum botão</span></div>
+   <div class="light-readout"><i id="actualLightDot"></i><span id="actualLightText">Luz: sem leitura</span><span id="touchPanelState" class="tag">TOUCHPAD —</span></div>
+  </div>
+  <div class="analog-block"><div class="section-head small"><h2>Analógicos</h2><span class="hint">Saída do perfil</span></div>
+  <div class="stickgrid">
+   <div class="card stickcard"><div class="row"><b>Esquerdo</b><span>L</span></div><div class="stick-plot"><i id="leftRaw" class="rawdot"></i><i id="leftDot" class="stickdot"></i><div id="leftDead" class="dead"></div></div><div class="coords" id="leftCoord">X 0.00 · Y 0.00</div></div>
+   <div class="card stickcard"><div class="row"><b>Direito</b><span>R</span></div><div class="stick-plot"><i id="rightRaw" class="rawdot"></i><i id="rightDot" class="stickdot"></i><div id="rightDead" class="dead"></div></div><div class="coords" id="rightCoord">X 0.00 · Y 0.00</div></div>
+  </div></div>
+  <div class="card trigger-card"><div class="row"><b>Gatilhos</b><span class="hint">0–100%</span></div><div class="trigger"><span>L2</span><div class="track"><i id="ltBar"></i></div><b id="ltText">0%</b></div><div class="trigger"><span>R2</span><div class="track"><i id="rtBar"></i></div><b id="rtText">0%</b></div></div>
+  <div class="card"><div class="row"><b>Saída dos botões</b><span class="tag">PERFIL</span></div><div id="outputButtons" class="chips empty">Pressione um botão para testar.</div></div>
+  <details class="card"><summary>Informações e eixos brutos</summary><div id="axisMonitor" class="axis-monitor muted">Nenhum controle conectado.</div></details>
+ </section>
+ <section class="screen" id="calibrate">
+  <div class="section-head"><div><span class="eyebrow">AJUSTES DE PRECISÃO</span><h1>Calibração</h1></div></div>
+  <div class="card"><div class="row"><b>Calibrar centro e alcance</b><span class="tag" id="calStatus">PRONTO</span></div><p id="calDescription">Corrija o centro e normalize a amplitude dos analógicos dentro do seu perfil. Mova os dois analógicos antes de começar.</p><div class="cal-progress"><i id="calProgress"></i></div><button id="calAction" class="primary full">Registrar centro</button><button id="calCancel" class="ghost full" hidden>Cancelar calibração</button><p class="micro">Durante o registro do centro, solte os analógicos. Depois gire ambos até os limites físicos.</p></div>
+  <div class="card"><div class="row"><b>Zona morta (deadzone)</b><span id="deadValue" class="value">10%</span></div><input id="deadzone" type="range" min="0" max="40" step="1" value="10"><p class="micro">Ignora pequenos movimentos próximos ao centro para reduzir drift.</p></div>
+  <div class="card"><div class="row"><b>Sensibilidade</b><span id="sensValue" class="value">1.00×</span></div><input id="sensitivity" type="range" min="50" max="200" step="5" value="100"><p class="micro">Ajusta quanto a saída varia em relação ao movimento físico.</p></div>
+  <div class="card"><div class="row"><b>Inverter eixos</b></div><div id="inverts" class="grid2"></div></div>
+  <div class="card"><div class="row"><b>Mapeamento de eixos</b></div><p class="micro">Controles paralelos podem apresentar eixos diferentes. Escolha de acordo com a leitura bruta do painel.</p><div id="axisMap" class="settings-list"></div></div>
+  <div class="note">A calibração afeta o monitor de saída do Pad4Droid e o perfil salvo. Ela não altera a calibração do sistema ou dos jogos.</div>
+  <button id="resetCal" class="secondary full">Restaurar calibração</button>
+ </section>
+ <section class="screen" id="buttons">
+  <div class="section-head"><div><span class="eyebrow">PERFIL DE ENTRADA</span><h1>Remapear botões</h1></div></div>
+  <div class="card"><div class="row"><b>Última entrada</b><span id="mappingLast" class="value">—</span></div><p>Pressione um botão do controle para localizar a entrada física na lista. Selecione a nova função ao lado.</p><button id="listenBtn" class="secondary full">Localizar botão</button></div>
+  <div class="card mapping-card"><div class="mapping-header"><span>ENTRADA</span><span>SAÍDA NO PERFIL</span></div><div id="mappingList"></div></div>
+  <div class="note">Os remapeamentos são testáveis no painel e ficam salvos no perfil local. O Android não permite que este aplicativo substitua os eventos de outros jogos.</div>
+  <button id="resetMap" class="secondary full">Restaurar botões</button>
+ </section>
+ <section class="screen" id="hardware">
+  <div class="section-head"><div><span class="eyebrow">HARDWARE</span><h1>Luz e vibração</h1></div></div>
+  <div class="card rgb-card">
+   <div class="row"><b>Barra de luz RGB</b><span id="rgbBadge" class="tag">SEM CONTROLE</span></div>
+   <div class="light-preview"><div id="largeLight"></div><span id="colorHex">#00FF00</span><small>Cor configurada</small></div>
+   <div class="swatches" id="swatches"></div><button class="secondary full" id="openStudio">Estúdio de cores · prévia ao vivo</button>
+   <div class="row rgb-label"><b>Cor personalizada</b><input id="colorPicker" type="color" value="#00FF00" aria-label="Cor personalizada"></div>
+   <div class="channel-row"><label for="channelR"><i class="r-dot"></i> Vermelho</label><input id="channelR" type="range" min="0" max="255" value="0" class="red"><span id="valR">0</span></div>
+   <div class="channel-row"><label for="channelG"><i class="g-dot"></i> Verde</label><input id="channelG" type="range" min="0" max="255" value="255" class="green"><span id="valG">255</span></div>
+   <div class="channel-row"><label for="channelB"><i class="b-dot"></i> Azul</label><input id="channelB" type="range" min="0" max="255" value="0" class="blue"><span id="valB">0</span></div>
+   <div class="row light-bright"><b>Brilho físico</b><span id="brightnessValue" class="value">100%</span></div>
+   <input id="brightness" type="range" min="0" max="100" step="1" value="100">
+   <label class="switch-row compact"><span>Aplicar ao selecionar a cor</span><input type="checkbox" id="autoRgb" checked><i></i></label>
+   <div class="grid2 action-grid"><button id="applyRgb" class="primary">Aplicar cor</button><button id="offRgb" class="secondary">Apagar luz</button></div>
+   <button id="restoreRgb" class="ghost full">Liberar controle da luz</button>
+   <div class="setting"><span>Efeito de iluminação</span><select id="effect"><option value="steady">Fixo</option><option value="breath">Respiração suave</option><option value="charge">Carregamento (cor selecionada)</option><option value="christmas">Natal (vermelho e verde)</option><option value="pulse">Pisca suave</option><option value="heartbeat">Batimentos</option><option value="beacon">Farol lento</option><option value="rainbow">Arco-íris</option><option value="ocean">Oceano</option><option value="sunset">Pôr do sol</option><option value="police">Vermelho / azul</option><option value="candle">Vela</option></select></div>
+   <div id="fadeSettings" class="fade-settings" hidden>
+    <div class="row"><b>Fade contínuo</b><span id="fadeLive" class="tag">100%</span></div>
+    <div class="fade-demo"><i id="fadeDemoFill"></i></div>
+    <p class="micro">Prévia da animação (simulada). A cor permanece a mesma durante todo o ciclo.</p>
+    <div class="setting"><span>Duração alvo do ciclo</span><select id="fadePeriod"><option value="4000">4 s · rápido</option><option value="6000">6 s · médio</option><option value="8000">8 s · lento</option></select></div>
+    <div class="setting"><span>Fluidez do LED</span><select id="fadeInterval"><option value="20">Fluido · até 50/s</option><option value="40">Equilibrado · até 25/s</option><option value="80">Compatível · até 12/s</option></select></div>
+    <label class="switch-row compact"><span>Apagamento físico total (experimental)</span><input type="checkbox" id="fadeBlackout"><i></i></label>
+    <p class="micro" id="fadeHint">Modo antiflash ativo por padrão: o 0% visual mantém o menor sinal RGB para evitar o clarão. Habilite apagamento total somente se o controle aceitar.</p>
+   </div>
+   <p class="micro">Efeitos experimentais. Se houver instabilidade, selecione Fixo. Evite efeitos intermitentes se tiver sensibilidade à luz.</p>
+   <div class="row"><b>Cores favoritas</b><button id="saveColor" class="secondary">Salvar cor</button></div><div id="favorites" class="favorite-list"></div>
+   <div id="colorSyncStatus" class="diagnostic" hidden></div><div id="actualRgbStatus" class="diagnostic">Cor lida do Android: indisponível.</div>
+   <p id="rgbHelp" class="micro">A disponibilidade depende dos recursos que o Android e o driver do controle expõem.</p>
+   <details class="advanced"><summary>LED travou ou controle desligou?</summary><p>Alguns controles, drivers ou firmwares podem travar o LED, ignorar uma cor ou desligar o controle durante efeitos. Isso não significa necessariamente defeito permanente.</p><ol class="recovery-list"><li>Selecione Fixo e toque em Reenviar cor.</li><li>Se continuar sem resposta, desligue o controle e ligue novamente. Reconecte pelo Bluetooth ou USB.</li><li>Use o modo Compatível e deixe o apagamento físico total desativado.</li></ol><p>O Pad4Droid reduz a intensidade mínima no modo antiflash e interrompe a animação se o driver rejeitar um comando. A recuperação física depende do controle.</p><button id="quickRecover" class="secondary full">Ativar Fixo e reenviar cor</button></details>
+   <details class="advanced"><summary>Correção e diagnóstico RGB</summary>
+    <p class="micro">Se uma cor pura aparece diferente no controle, experimente trocar a ordem dos canais. O efeito depende do driver.</p>
+    <div class="setting"><span>Calibração de cor</span><select id="lightModel"><option value="raw">RGB sem compensação</option><option value="sony">PS4 / branco azulado</option><option value="warm">Branco muito azulado</option></select></div>
+    <p class="micro">A compensação é uma estimativa. Compare visualmente o LED com a prévia e ajuste R, G e B. A leitura Android é digital, não um sensor de cor.</p>
+    <button class="secondary full" id="whiteTest">Testar branco compensado</button>
+    <button class="secondary full" id="retryLight">Reenviar cor / recuperar sessão</button>
+    <div class="setting"><span>Luz alvo</span><select id="lightTarget" aria-label="Luz alvo"><option value="-1">Todas as luzes</option></select></div>
+    <div class="setting"><span>Método de brilho</span><select id="brightnessMode"><option value="alpha">Padrão Android</option><option value="rgb">Escalar canais RGB</option></select></div><div class="setting"><span>Ordem dos canais</span><select id="channelOrder"><option value="RGB">RGB (normal)</option><option value="RBG">RBG</option><option value="GRB">GRB</option><option value="GBR">GBR</option><option value="BRG">BRG</option><option value="BGR">BGR</option></select></div>
+    <div class="channel-row"><label for="gainR">Correção R</label><input id="gainR" type="range" min="0" max="100" value="100" class="red"><span id="gainRVal">100%</span></div>
+    <div class="channel-row"><label for="gainG">Correção G</label><input id="gainG" type="range" min="0" max="100" value="100" class="green"><span id="gainGVal">100%</span></div>
+    <div class="channel-row"><label for="gainB">Correção B</label><input id="gainB" type="range" min="0" max="100" value="100" class="blue"><span id="gainBVal">100%</span></div>
+    <p class="micro">Modo seguro: sem apagar a luz antes de mudar a cor. O laranja padrão envia menos verde para reduzir o tom amarelado.</p><input type="checkbox" id="clearRgb" hidden disabled>
+    <div class="primary-tests"><button data-test-color="#FF0000" class="test-red">R</button><button data-test-color="#00FF00" class="test-green">G</button><button data-test-color="#0000FF" class="test-blue">B</button></div>
+    <p class="micro">Os testes R, G e B enviam o canal puro diretamente, sem correção ou troca de ordem.</p>
+    <button id="readRgb" class="secondary full">Ler estado do Android</button>
+    <div id="rgbDiagnostic" class="diagnostic">Nenhuma leitura de luz.</div>
+   </details>
+  </div>
+  <div class="card sustain-card">
+   <div class="row"><b>Reconexão e segundo plano</b><span id="backgroundBadge" class="tag">DESLIGADO</span></div>
+   <label class="switch-row compact"><span>Restaurar última cor ao conectar</span><input type="checkbox" id="restoreOnConnect" checked><i></i></label>
+   <p class="micro">A cor enviada é salva nativamente por controle e reaplicada na reconexão.</p>
+   <label class="switch-row compact"><span>Monitor em segundo plano</span><input type="checkbox" id="backgroundEnabled"><i></i></label>
+   <button id="batterySettings" class="secondary full">Permitir segundo plano (Android)</button><button id="notificationSettings" class="secondary full">Permissão de notificações</button><p id="permissionState" class="micro"></p><p id="backgroundHelp" class="micro">Ative para monitorar a luz mesmo com outro aplicativo aberto. O Android mostrará uma notificação persistente.</p>
+  </div>
+  <div class="card vibration-card">
+   <div class="row"><b>Vibração</b><span id="vibBadge" class="tag">SEM CONTROLE</span></div>
+   <label class="switch-row"><span>Vibração no Pad4Droid</span><input type="checkbox" id="vibEnabled" checked><i></i></label>
+   <div class="row"><span>Intensidade do teste</span><span id="vibValue" class="value">60%</span></div>
+   <input id="vibStrength" type="range" value="60" min="1" max="100"/>
+   <button id="vibTest" class="primary full">Testar vibração</button><button id="vibStop" class="secondary full">Parar teste</button>
+   <p id="vibHelp" class="micro">O ajuste controla apenas a vibração iniciada pelo aplicativo. Não desativa a vibração de outros jogos.</p>
+  </div>
+  <div class="card profile-card"><div class="row"><b>Perfil salvo</b><span class="tag" id="saveBadge">LOCAL</span></div><p>Os ajustes são armazenados por controle neste celular.</p><button id="export" class="secondary full">Exportar perfil JSON</button><button id="import" class="secondary full">Importar perfil JSON</button><button id="resetAll" class="ghost danger full">Restaurar perfil inteiro</button></div>
+  <details class="card"><summary>Compatibilidade</summary><p>Controles Bluetooth e USB que o Android reconhece como gamepad/joystick. Luz RGB depende de suporte do driver no Android 12+. A disponibilidade do recurso não garante que todos os comandos sejam aceitos. A barra pode voltar à cor original quando a sessão acabar. A vibração não é um ajuste permanente do firmware.</p></details>
+ </section>
+ <section class="screen" id="touch">
+  <div class="section-head"><div><span class="eyebrow">CONTROLE DE TOQUE</span><h1>Touchpad</h1></div><span id="touchBadge" class="tag">SEM CONTROLE</span></div>
+  <div class="card touch-monitor">
+   <div class="row"><b>Monitor do touchpad</b><span id="touchLiveBadge" class="tag">AGUARDANDO</span></div>
+   <div class="touch-surface" id="touchSurface">
+    <div class="touch-grid"></div><span class="touch-cursor" id="touchCursor"></span>
+    <span class="touch-surface-label" id="touchSurfaceLabel">Mova o dedo no touchpad</span>
+   </div>
+   <div class="touch-stats"><div><small>POSIÇÃO</small><b id="touchPosition">50% · 50%</b></div><div><small>CLIQUES</small><b id="touchClickCount">0</b></div><div><small>SAÍDA</small><b id="touchOutput">—</b></div></div>
+   <div id="touchEvent" class="diagnostic">Nenhum evento recebido do touchpad.</div>
+   <button id="touchResetCursor" class="secondary full">Centralizar e limpar teste</button>
+  </div>
+  <div class="card touch-source-card">
+   <div class="row"><b>Fonte e ativação</b><span id="touchEnabledBadge" class="tag">ATIVO NO PERFIL</span></div>
+   <label class="switch-row compact"><span>Touchpad no Pad4Droid</span><input type="checkbox" id="touchEnabled" checked><i></i></label>
+   <p id="touchHelp" class="micro">Buscando o dispositivo de toque associado ao controle.</p>
+   <label class="audio-label" for="touchSource">Dispositivo de entrada</label>
+   <select id="touchSource"><option value="-1">Detecção automática</option></select>
+   <button id="touchRefresh" class="secondary full">Detectar novamente</button>
+   <button id="touchSettings" class="ghost full">Ajustes de entrada do Android →</button>
+  </div>
+  <div class="card touch-speed-card">
+   <div class="row"><b>Velocidade do cursor</b><span id="touchSpeedValue" class="value">1.00×</span></div>
+   <input id="touchSpeed" type="range" min="25" max="300" step="5" value="100">
+   <div class="grid2"><label class="invert"><input id="touchInvertX" type="checkbox">Inverter X</label><label class="invert"><input id="touchInvertY" type="checkbox">Inverter Y</label></div>
+   <label class="switch-row compact"><span>Toque simples gera clique</span><input id="touchTap" type="checkbox" checked><i></i></label>
+   <p class="micro">Velocidade, inversões e toque são aplicados ao cursor de teste do perfil.</p>
+  </div>
+  <div class="card touch-click-card">
+   <div class="row"><b>Ações de clique</b></div>
+   <div class="setting"><span>Clique principal</span><select id="touchPrimary"><option value="left">Esquerdo</option><option value="right">Direito</option><option value="middle">Meio</option><option value="96">× / A</option><option value="97">○ / B</option><option value="99">□ / X</option><option value="100">△ / Y</option><option value="none">Desativado</option></select></div>
+   <div class="setting"><span>Clique secundário</span><select id="touchSecondary"><option value="right">Direito</option><option value="left">Esquerdo</option><option value="middle">Meio</option><option value="96">× / A</option><option value="97">○ / B</option><option value="99">□ / X</option><option value="100">△ / Y</option><option value="none">Desativado</option></select></div>
+   <div class="setting"><span>Botão físico detectado</span><span id="touchKeyLabel" class="value">Não definido</span></div>
+   <button id="touchCaptureKey" class="secondary full">Identificar clique físico do touchpad</button>
+   <button id="touchClearKey" class="ghost full">Remover botão identificado</button>
+  </div>
+  <div class="note touch-note">O touchpad não funciona em todos os celulares. O Pad4Droid só recebe o toque se o Android apresentar o sensor como dispositivo de toque ou mouse. Se o celular não expõe o touchpad, um perfil não consegue ativar o driver ausente. O controle de velocidade e os cliques alteram a saída virtual dentro do aplicativo, não o ponteiro de outros apps.</div>
+ </section>
+ <section class="screen" id="audio">
+  <div class="section-head"><div><span class="eyebrow">SAÍDA DE SOM</span><h1>Áudio do controle</h1></div></div>
+  <div class="card audio-status">
+   <div class="row"><b>Diagnóstico de áudio</b><span id="audioBadge" class="tag">VERIFICANDO</span></div>
+   <div class="audio-illustration"><div class="jack"><i></i></div><div class="audio-wave"><i></i><i></i><i></i><i></i><i></i></div></div>
+   <p id="audioHint">Buscando saídas de áudio reconhecidas pelo Android.</p>
+   <button id="refreshAudio" class="secondary full">Atualizar saídas de áudio</button>
+  </div>
+  <div class="card">
+   <div class="row"><b>Saída de áudio</b><span class="tag">ANDROID</span></div>
+   <label class="audio-label" for="audioOutputs">Selecione a saída para testar</label>
+   <select id="audioOutputs"><option value="">Nenhuma saída detectada</option></select>
+   <div class="grid2 action-grid"><button id="speakerTest" class="primary" disabled>Testar alto-falante</button><button id="audioTest" class="secondary" disabled>Testar fone P2</button></div>
+   <button id="audioStop" class="ghost full">Parar teste</button>
+   <div id="audioResult" class="diagnostic" role="status">O teste é um bip curto em volume baixo.</div>
+   <button id="audioSettings" class="secondary full">Selecionar saída no Android →</button>
+  </div>
+  <div class="card audio-list-card">
+   <div class="row"><b>Saídas reconhecidas</b></div><div id="audioList" class="settings-list muted">Nenhuma informação ainda.</div>
+  </div>
+  <div class="note">O alto-falante integrado e o P2 só recebem som se o controle disponibilizar uma saída de áudio reconhecida pelo Android. Em muitos modelos PS4 via Bluetooth, o controle aparece apenas como HID (gamepad), sem rota de áudio. Tente USB OTG com cabo de dados para verificar possíveis saídas de som.</div>
+  <details class="card"><summary>Como testar</summary><p>Para testar o alto-falante, desconecte o fone P2 do controle. Atualize a lista, selecione uma saída de áudio do controle e toque em Testar alto-falante. Para o P2, conecte um fone e toque em Testar fone P2. O Android informa a rota utilizada; não garante se o hardware escolheu o alto-falante ou o P2.</p></details>
+ </section>
+<section class="screen" id="apps">
+<div class="section-head"><h1>Cores por aplicativo</h1></div>
+<div class="card"><div class="row"><b>Automação local</b><span class="tag" id="ready"></span></div>
+<div id="activeApp" class="diagnostic">Aplicativo detectado: —</div>
+<div class="grid2"><button class="secondary" id="grant">Permitir acesso ao uso</button><button class="secondary" id="goMonitor">Monitor e cor base</button></div>
+<details class="advanced" id="alternativeDetection"><summary>Diagnóstico e detecção alternativa</summary><p class="micro">Se as cores de apps não mudarem, use a detecção alternativa. A permissão de acessibilidade é opcional e detecta apenas o pacote do app ativo, sem ler a tela ou realizar ações.</p><button class="secondary full" id="windowAccess">Detecção alternativa (opcional)</button><button class="secondary full" id="appPermissionGuide">Tutorial de permissões</button><p class="micro">Permita acesso ao uso e mantenha o monitor ativo. Abra seus apps normalmente, inclusive pela tela inicial.</p></details></div>
+<div class="card"><div class="row"><b>Aplicativos instalados</b><span id="appCount" class="tag"></span></div>
+<input id="appSearch" class="search-input" type="search" placeholder="Buscar aplicativo" autocomplete="off"><div id="appCards" class="app-cards"></div>
+<label>Aplicativo selecionado<select id="packages"></select></label><div class="app-selected" id="selectedApp"></div>
+<label class="color-row">Cor ao abrir<input type="color" id="ruleHex" value="#0077ff"></label><div class="grid2"><button id="testRule" class="secondary">Testar regra (5 s)</button><button id="addRule" class="primary">Salvar regra</button></div></div>
+<div class="card"><b>Regras salvas</b><div id="rulesList"></div></div>
+</section>
+<section class="screen" id="settings">
+<div class="section-head"><h1>Configurações</h1></div>
+<div class="card"><label>Idioma<select id="locale"><option value="auto">Sistema / System</option><option value="pt">Português</option><option value="en">English</option><option value="pt-PT">Português (Portugal)</option><option value="en-GB">English (UK)</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></label>
+<label>Modelo do controle<select id="model"></select></label>
+<label>Apelido local<input id="alias" maxlength="40" type="text"></label><button id="learnShare" class="secondary full">Share</button><button id="rename" class="primary full">Salvar apelido</button>
+<button class="secondary full" id="btName">Abrir Bluetooth para renomear</button><p id="identityInfo"></p></div>
+<div class="card"><b>Permissões e segurança</b><p>Consulte quais permissões são necessárias e como autorizar a detecção de aplicativos.</p><button class="secondary full" id="openPermissionGuide">Tutorial de permissões</button></div><div class="card"><div class="row"><b>Interface e feedback</b><span class="tag">UI</span></div>
+<label class="switch-row compact"><span>Animações da interface</span><input type="checkbox" id="uiMotion" checked><i></i></label>
+<label class="switch-row compact"><span>Sons dos botões</span><input type="checkbox" id="uiSound" checked><i></i></label>
+<div class="row"><span>Volume dos efeitos</span><span id="uiVolumeLabel" class="value">35%</span></div><input id="uiVolume" type="range" min="0" max="100" value="35">
+<button class="secondary full" id="uiSoundTest">Testar som</button><p class="micro">Efeitos sonoros sintetizados no próprio aplicativo, sem arquivos ou bibliotecas externas.</p></div>
+<div class="card"><div class="row"><b>Diagnóstico e logs</b><span class="tag">TXT</span></div>
+<label class="switch-row compact"><span>Registrar eventos</span><input type="checkbox" id="logEnabled"><i></i></label>
+<p class="micro">Registro local opcional de conexões, luz, testes e erros. Não grava teclas, histórico de apps ou identificadores pessoais. Revise antes de compartilhar.</p>
+<button class="secondary full" id="logView">Visualizar logs</button><pre id="logPreview" class="log-preview" hidden></pre>
+<div class="grid2"><button class="primary" id="logSave">Salvar log (.txt)</button><button class="secondary" id="logShare">Compartilhar log</button></div>
+<button class="secondary full" id="logClear">Limpar logs</button>
+</div><div class="card"><b>Encerrar aplicativo</b><p>Para o monitor, os efeitos e os testes, remove a notificação e fecha o aplicativo. Seus perfis são preservados.</p><button class="secondary full" id="stopAndExit">Parar e sair</button><p class="micro">Para forçar a parada pelo Android, abra as informações do aplicativo. A detecção por acessibilidade é desativada ao sair; reative-a manualmente se precisar.</p><button class="secondary full" id="forceStopSettings">Abrir informações do aplicativo</button></div><div class="card donation-card">
+<div class="row"><b>Apoie o Pad4Droid</b><span class="tag">♥</span></div>
+<p>O Pad4Droid é gratuito e de código aberto. Qualquer valor é bem-vindo e ajuda a continuar o desenvolvimento. Doar é opcional: todas as funções permanecem disponíveis gratuitamente.</p>
+<div class="donation-method"><b>PayPal</b><span class="donation-key">vinizd7@gmail.com</span><div class="grid2"><button class="secondary" id="copyPaypal">Copiar e-mail</button><a class="donate-link" href="https://www.paypal.com/">Abrir PayPal</a></div></div>
+<div class="donation-method"><b>Pix (Brasil)</b><span class="donation-key">vinizd7@gmail.com</span><button class="secondary full" id="copyPix">Copiar chave Pix</button></div>
+<p class="micro">Confirme o destinatário no PayPal ou no seu banco antes de enviar. O app não processa pagamentos.</p>
+</div><div class="card about-card"><div class="row"><b>Sobre o Pad4Droid</b><span class="tag">v1.0</span></div>
+<h2>Pad4Droid 1.0</h2>
+<p>Idealizado e criado por corollax7, com auxílio do ChatGPT.</p><p>GitHub: crlx7</p>
+<p>Aplicativo Android independente para diagnóstico de controles, ajustes de perfis, recursos de iluminação compatíveis e automação local. Implementado com Java, Android SDK e uma interface local em HTML, CSS e JavaScript.</p>
+<div class="about-links"><a href="https://github.com/crlx7/Pad4Droid">GitHub · Source code</a><a href="https://discord.gg/WKmWVVVbkM">Discord · Community</a></div>
+<p>A iluminação RGB é experimental. O LED pode exibir cores inesperadas, não responder ou causar a desconexão do controle. Se isso acontecer, selecione uma cor fixa, desligue e ligue o controle e reconecte.</p>
+<p>A bateria é exibida apenas quando informada pelo Android ou pelo controle. Touchpad e áudio dependem de suporte do Android; os perfis não remapeiam outros jogos.</p>
+<p>Privacidade: configurações e regras são locais. O app não solicita acesso à internet nem envia histórico de uso. O acesso ao uso e a acessibilidade são opcionais para regras de cor.</p>
+<p>Referências técnicas: Android Developers, <a href="https://github.com/libsdl-org/SDL">SDL</a> · <a href="https://github.com/torvalds/linux">Linux HID drivers</a>.</p><p>As referências não foram incorporadas como código de terceiros. Projeto independente, sem afiliação com fabricantes de controles.</p>
+<p>GPL-3.0-only · <a href="https://github.com/crlx7/Pad4Droid/blob/main/LICENSE">License</a></p><button id="clearStats" class="secondary full">Zerar estatísticas</button></div>
+</section></main>
+<nav class="bottom" aria-label="Navegação">
+ <button class="nav active" data-target="panel"><span>◉</span>Painel</button>
+ <button class="nav" data-target="calibrate"><span>⊕</span>Calibrar</button>
+ <button class="nav" data-target="buttons"><span>✚</span>Botões</button>
+ <button class="nav" data-target="hardware"><span>☼</span>Luz/Vib.</button>
+ <button class="nav" data-target="touch"><span>▥</span>Touchpad</button>
+ <button class="nav" data-target="audio"><span>♫</span>Áudio</button>
+<button class="nav" data-target="apps"><span>◈</span>Apps</button><button class="nav" data-target="settings"><span>⚙︎</span>Ajustes</button></nav>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="importDialog"><h2>Importar perfil</h2><p>Cole o JSON exportado pelo Pad4Droid.</p><textarea id="importText" rows="8" placeholder='{"version":1,...}'></textarea><button class="primary full" id="confirmImport">Importar</button><button class="secondary full" id="closeImport">Cancelar</button></dialog>
+<dialog id="colorStudio"><h2>Estúdio de cores</h2><p>Edite a prévia sem enviar comandos ao controle. O comando corrigido pode parecer mais quente para compensar o LED azulado.</p>
+<div class="studio-previews"><div><i id="draftDesired"></i><small>Cor desejada</small><b id="draftHexLabel"></b></div><div><i id="draftCommand"></i><small>Comando corrigido</small><b id="draftCommandLabel"></b></div></div>
+<div class="color-row"><label for="draftPicker">Selecionar cor</label><input id="draftPicker" type="color"></div>
+<label class="studio-range">Matiz <input id="draftHue" type="range" min="0" max="359"></label>
+<label class="studio-range">Saturação <input id="draftSat" type="range" min="0" max="100"></label>
+<label class="studio-range">Luminosidade <input id="draftVal" type="range" min="0" max="100"></label>
+<label>HEX <input id="draftHex" class="search-input" type="text" maxlength="7" spellcheck="false"></label>
+<div class="grid2"><button id="cancelDraft" class="secondary">Cancelar</button><button id="applyDraft" class="primary">Aplicar ao controle</button></div></dialog>
+<dialog id="permissionGuide">
+<h2>Tutorial de permissões</h2><p>Autorize apenas as funções que você deseja usar. Não é necessário desligar o Play Protect.</p>
+<div class="permission-step"><b>1. Dispositivos próximos e notificações</b><p>Em Informações do app &gt; Permissões, permita Dispositivos próximos para o monitor Bluetooth. Ative as notificações para acompanhar o controle.</p><button class="secondary full" id="guideAppSettings">Abrir informações do Pad4Droid</button><button class="secondary full" id="guideNotifications">Abrir notificações</button></div>
+<div class="permission-step"><b>2. Cores por aplicativo</b><p>Abra Acesso ao uso, escolha Pad4Droid e permita o acesso. Mantenha o monitor em segundo plano ativo.</p><button class="secondary full" id="guideUsage">Abrir acesso ao uso</button></div>
+<div class="permission-step" id="guideRestrictedStep"><b>3. Configurações restritas (opcional)</b><p>Somente se a detecção por acesso ao uso não funcionar: no Android 13 ou superior, abra Informações do app do Pad4Droid, toque nos três pontos e selecione Permitir configurações restritas, se a opção existir. Confirme apenas se confiar na origem do APK. Depois, abra Acessibilidade, procure Pad4Droid e autorize a detecção de apps.</p><p>Essa função usa o pacote do app ativo para trocar a cor. Não lê a tela nem executa gestos. Você pode desativá-la depois.</p><button class="secondary full" id="guideRestricted">Abrir informações do Pad4Droid</button><button class="secondary full" id="guideAccessibility">Abrir acessibilidade</button></div>
+<div class="permission-step"><b>Execução em segundo plano</b><p>Autorize a bateria sem restrições se desejar manter o monitor ativo. O nome da opção varia conforme o fabricante.</p><button class="secondary full" id="guideBattery">Abrir bateria</button></div>
+<div class="note">Se o Play Protect bloquear o APK, mantenha a proteção ativa e solicite uma análise ou revisão oficial. A assinatura não garante aprovação.</div>
+<button class="primary full" id="closePermissionGuide">Concluir</button></dialog>
+<script src="studio.js"></script><script src="app.js"></script>
+<script src="lang.js"></script><script src="ui.js"></script></body></html>
